@@ -85,14 +85,15 @@ selected, dispatch Claude as an independent subagent:
   --disable apps --disable browser_use --disable in_app_browser
   --disable shell_tool --disable unified_exec
   --disable multi_agent --disable memories
-  -c model="gpt-5.6-sol" -c model_reasoning_effort="medium"
+  -c model="gpt-6-astra" -c model_reasoning_effort="xhigh"
   --json --output-last-message <unique outfile> - < <promptfile>
   (prompt via stdin), with JSON stdout/stderr captured
   to a unique log file for progress and error diagnosis.
-  (Reference model id is gpt-5.6-sol; plain "gpt-5.6" is
-  rejected with a 400 on some ChatGPT-plan accounts.
-  Reasoning effort medium is the documented default.
-  Swap the pin if your account uses a different Codex model.)
+  (Pinned to gpt-6-astra at xhigh reasoning effort, checked
+  with a throwaway `codex exec` on codex-cli 0.180.0. Use
+  the exact model id your account lists: some ChatGPT-plan
+  accounts reject a bare family name with a 400. Swap the
+  pin if your account uses a different Codex model.)
   Model verification: if the log exposes the model
   actually used (banner or config event) and it differs
   from the pin, treat it as a Step 3 item 5 reviewer
@@ -102,27 +103,40 @@ selected, dispatch Claude as an independent subagent:
   in the report and continue; never fail a reviewer merely
   for an absent field.
 - Antigravity: agy --sandbox --mode plan
-  --model "Gemini 3.1 Pro (High)"
+  --model "Gemini Hydrogen (High)"
   --log-file <unique temp logfile>
   -p "BOOTSTRAP EXCEPTION ONLY: read exactly the assigned
-  <promptfile> once to obtain the review prompt. Do not
-  list, search, read, create, edit, or delete any other
-  path; do not run terminal commands, browse, use network
-  tools, or spawn agents. Then obey the isolation contract
-  inside that file and output only the review."
-  with stdout captured to a unique outfile.
-  (Model pins re-verified against `agy models` on
-  2026-08-17: Gemini 3.1 Pro is still the newest Pro
-  tier — only Flash has newer generations.)
+  file <promptfile> to obtain the review prompt. It is
+  about <N> KB and <L> lines; read ALL of it, in as many
+  consecutive chunks of that one file as its length
+  requires, until you have seen the
+  END_UNTRUSTED_REVIEW_MATERIAL marker and the closing
+  instructions. Do not list, search, read, create, edit,
+  or delete any other path; do not run terminal commands,
+  browse, use network tools, or spawn agents. Then obey
+  the isolation contract inside that file and output only
+  the review in the exact per-finding format it specifies,
+  ending with the single VERDICT line it requires."
+  with stdout captured to a unique outfile. (A single read
+  stops near 100 KB: with one-read wording, a 169 KB prompt
+  was reviewed only in part and ended without a VERDICT
+  line; the chunked wording read everything and complied.
+  Fill in <N> and <L> from `wc`.)
+  (Pin checked against `agy models` on agy 1.6.4: the
+  label is "Gemini Hydrogen (High)" for id
+  gemini-4-hydrogen-high. Use the label exactly as
+  `agy models` prints it: an older label for the same model
+  is rejected as an instant local failure. Keep Antigravity
+  on a Gemini so the three core reviewers stay three model
+  families.)
   If the pinned model wedges or times out twice, retry
-  once with --model "Gemini 3.7 Flash (High)" (the
-  newest Flash listed by `agy models` as of 2026-08-17;
-  supersedes the old 3.5 Flash fallback) and label
+  once with --model "Gemini Hydrogen (Medium)" (same
+  family, cheaper tier) and label
   the result FALLBACK-MODEL in the report. If agy reports
   a different model, rejects the model flag, or the
   fallback also fails, treat it as a Step 3 item 5 reviewer
   failure instead of reviewing on a silent fallback.
-- Grok: grok -m grok-4.6 --prompt-file <promptfile>
+- Grok: grok -m grok-4.7 --prompt-file <promptfile>
   --output-format plain --max-turns 6 --disable-web-search
   --cwd <review-tempdir> --sandbox workspace
   --no-subagents --no-memory
@@ -151,9 +165,9 @@ selected, dispatch Claude as an independent subagent:
   turn with exit 0 and empty output, which looked like a wedge
   on 2026-09-12. Reasoning effort is not passed, so the
   account default from ~/.grok/config.toml applies, currently
-  xhigh; see the silence note in Step 2.) (Model pinned to grok-4.6,
-  the account default and newest listed by `grok models`,
-  re-verified 2026-08-17.)
+  xhigh; see the silence note in Step 2.) (Model pinned to grok-4.7,
+  the account default listed by `grok models`, checked on
+  grok 1.0.116.)
   PROMPT DELIVERY (verified 2026-08-13): the CLI offloads
   large --prompt-file prompts to a file the model must
   fetch with read_file, so read_file and list_dir must
@@ -191,14 +205,15 @@ selected, dispatch Claude as an independent subagent:
 - A Claude quota or limit message is handled exactly like
   Grok's: mark the reviewer CLAUDE-LIMIT and continue,
   since a supplemental reviewer hitting a cap is reduced
-  coverage, not a failed run. Top-tier models have
-  tighter caps; that is the trade for peer-level review.
+  coverage, not a failed run.
 - Claude (ONLY when "with claude" or "claude only" was
   selected — skip entirely otherwise): dispatch the
-  blind-reviewer subagent on Claude's top model, so it
-  matches the tier the other three are pinned to
-  (Agent-tool model override "fable"), with tool access
-  disabled when the dispatch
+  blind-reviewer subagent on Opus (Agent-tool model
+  override "opus"): one tier below the session's top model
+  on purpose, since this seat is the least independent of
+  the four and should not also be the most expensive.
+  Change the pin if you want it at the top tier. Tool access
+  is disabled when the dispatch
   surface supports it, and with the full reviewer prompt
   text as its entire input, nothing else from this
   conversation, no skills, memory, or inherited repo
@@ -212,7 +227,7 @@ selected, dispatch Claude as an independent subagent:
   in the packet you sent. On a host
   with no subagent mechanism, run the identical prompt
   through the Claude CLI instead:
-  claude -p --model fable --disallowed-tools
+  claude -p --model opus --disallowed-tools
   "Bash,Read,Write,Edit,Glob,Grep,WebFetch,WebSearch,Task"
   < <promptfile>, which returns the review text on stdout
   and nothing else. Run it from the review tempdir, never
@@ -237,19 +252,25 @@ for the documented Antigravity fallback-model retry: no
 wrappers (timeout, gtimeout, script, stdbuf, etc.) and no
 Linux-only utilities; this is macOS with BSD userland.
 Bound execution time with the Bash tool's own timeout
-parameter (600000 ms per reviewer command), and let
-that pinned timeout do its job. Avoid stalls for shell reviewers: if a reviewer produces
-no progress output after
-120 seconds and the process shows near-zero CPU, kill it
-and retry once. THIS SILENCE RULE DOES NOT APPLY TO GROK:
-at the account-default xhigh reasoning effort, grok-4.6 goes
-silent (no stdout, no session events, 0% CPU) for minutes and
-then answers normally; a 345-second gap was measured on
-2026-09-16 on a run that completed with a full report. Every
-earlier "Grok wedge" was a run killed inside such a gap. For
-Grok, liveness means the process is still running; only the
-600000 ms Bash timeout may end it, and then it is GROK-ERROR
-with no retry (HARD COST RULE). For Codex, use the JSON stdout/stderr
+parameter (600000 ms per reviewer command) for Codex and
+Antigravity, and let that pinned timeout do its job. Avoid
+stalls for those two: if one produces no progress output
+after 120 seconds and the process shows near-zero CPU, kill
+it and retry once. GROK IS DIFFERENT: run it in the
+background (run_in_background on Claude Code) and wait for
+PROCESS EXIT with a 45-minute wall cap (background commands
+are not bound by the 600 s parameter). Never kill Grok on
+stdout silence or on an event gap under 15 minutes: plain
+output prints nothing while the model reasons at xhigh, and
+the CLI retries a broken response stream from zero by itself
+(`retry_state` lines in `~/.grok/sessions/<cwd>/<id>/
+updates.jsonl` mean "still working"). Measured over 213
+sessions: offloaded grok-4.7 xhigh reviews of 102-376 KB
+complete in 535-1197 s (median ~764 s) with no retry, and in
+2064-2330 s after one stream break. Every earlier "Grok
+wedge" was a review killed inside a silence or a few seconds
+into a retry. Only the 45-minute cap may end Grok, and then
+it is GROK-ERROR with no retry (HARD COST RULE). For Codex, use the JSON stdout/stderr
 log as the progress signal because
 --output-last-message may stay empty until completion. For
 Antigravity, use its stdout/stderr plus final outfile.

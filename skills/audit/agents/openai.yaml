@@ -1,0 +1,4 @@
+interface:
+  display_name: "Audit"
+  short_description: "Audit the latest changes, by severity"
+  default_prompt: "Audit the latest changes in this repo."

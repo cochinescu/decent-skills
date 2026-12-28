@@ -1,4 +1,4 @@
 interface:
   display_name: "Init repo docs"
-  short_description: "Backfill STATUS, TODO, and DECISIONS"
-  default_prompt: "Backfill STATUS.md, TODO.md, and DECISIONS.md for this repo."
+  short_description: "Backfill STATUS, TODO, WASTED-TIME, MISTAKES"
+  default_prompt: "Backfill STATUS.md, TODO.md, WASTED-TIME.md, MISTAKES.md, and DECISIONS.md for this repo."

@@ -16,9 +16,11 @@ Agent skills I built for my own use, and decided to open source. Enjoy. Public, 
 
 [**`/wawa`**](./skills/wawa/SKILL.md) answers "where are we at, and what's next". It reads the repo first and `STATUS.md` second. When the two disagree, that disagreement is the answer, because notes are hypotheses with a timestamp on them.
 
-[**`/init-repo-docs`**](./skills/init-repo-docs/SKILL.md) writes `STATUS.md`, `TODO.md` and `DECISIONS.md` from git history, planning docs and your own notes, with the evidence traced. It does not commit.
+[**`/init-repo-docs`**](./skills/init-repo-docs/SKILL.md) writes `STATUS.md`, `TODO.md`, `WASTED-TIME.md`, `MISTAKES.md` and `DECISIONS.md` from git history, planning docs and your own notes, with the evidence traced. `WASTED-TIME.md` logs what cost time as symptom, cause and fix. `MISTAKES.md` logs what was done wrong and the rule that now prevents it. A pointer in your `CLAUDE.md` keeps both growing as you work. It does not commit.
 
-None of the three start on their own. You type them.
+[**`/audit`**](./skills/audit/SKILL.md) looks back at what already landed: uncommitted work, the commits since the last audit, and whether they were pushed. Three reviewers read the changes for correctness, safety and completeness, and each major and medium finding is then handed to a second reviewer who tries to refute it against the code. You get one file in `audits/`, sorted MAJOR, MEDIUM, MINOR, with a fix for each and a TL;DR at the end. A range too large for one pass is split by area and covered in full; above four chunks it tells you the size and asks first. It runs no test suites and no builds, and fixes nothing until you say `fix`.
+
+None of the four start on their own. You type them: `/wawa` in Claude Code, `$wawa` in Codex CLI, which has no custom slash commands.
 
 ## Install
 
@@ -39,7 +41,7 @@ cd decent-skills
 
 That links `skills/*` into `~/.claude/skills/` and `~/.agents/skills/`, and the blind reviewer into `~/.claude/agents/`. ChatGPT's hosted app does not read a local skills directory, so the script cannot install there; the skills themselves are plain Markdown with frontmatter and carry an `agents/openai.yaml` manifest, so any host that loads a local skills folder can use them. It symlinks when it can and copies when it cannot, and it leaves an existing `blind-reviewer.md` alone rather than overwriting yours.
 
-`/council-review` wants `codex`, `agy` and `grok` on PATH for a full run. Default pins: Codex `gpt-5.6-sol`, Antigravity `Gemini 3.1 Pro (High)`, Grok `grok-4.6`, and Claude `fable` when you add `with claude`. All four sit at their vendor's top tier. Change the pins if your account differs.
+`/council-review` wants `codex`, `agy` and `grok` on PATH for a full run. Default pins: Codex `gpt-6-astra` at xhigh, Antigravity `Gemini Hydrogen (High)`, Grok `grok-4.7`, and Claude `opus` when you add `with claude`. The three external reviewers sit at their vendor's top tier; Claude runs one tier down, because it is the least independent seat. Change the pins if your account differs.
 
 ## Prerequisites
 
@@ -60,11 +62,11 @@ Check what you have:
 for c in codex agy grok claude; do printf "%-7s " "$c"; command -v $c >/dev/null && $c --version 2>&1 | head -1 || echo "not installed"; done
 ```
 
-Verified against `codex-cli 0.153.4`, `agy 1.2.7`, `grok 1.0.34` and `claude 2.1.278`. Install each from its own vendor; this repo ships no installers for them.
+Pins checked against `codex-cli 0.180.0`, `agy 1.6.4` and `grok 1.0.116`; the host was `claude 2.1.358`. Install each from its own vendor; this repo ships no installers for them.
 
 **With none of the three installed**, `/council-review` would have nothing to dispatch to, so it falls back to the Claude blind reviewer and says so in the report. That is a real review, but a weaker one: Claude is the least independent seat, because it is usually also the host that built the packet. Install at least Codex and Antigravity for the review this skill is actually for.
 
-`/wawa` and `/init-repo-docs` have no prerequisites beyond the host.
+`/wawa`, `/audit` and `/init-repo-docs` have no prerequisites beyond the host. `/audit` uses the host's own subagents (in Claude Code one Workflow run of the `audit.js` beside the skill, when that tool is there), so nothing goes to another vendor.
 
 ## What this sends, and what it cannot see
 

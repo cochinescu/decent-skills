@@ -1,7 +1,7 @@
 {
   "name": "decent-skills",
-  "version": "0.3.1",
-  "description": "User-invoked agent skills: multi-model review, verified status briefings, and STATUS/TODO/DECISIONS backfill.",
+  "version": "0.5.0",
+  "description": "User-invoked agent skills: multi-model review, verified status briefings, an audit of the latest changes, and STATUS/TODO/WASTED-TIME/MISTAKES/DECISIONS backfill.",
   "author": {
     "name": "Sebastian Cochinescu",
     "url": "https://github.com/cochinescu"
@@ -9,5 +9,5 @@
   "homepage": "https://github.com/cochinescu/decent-skills",
   "repository": "https://github.com/cochinescu/decent-skills",
   "license": "MIT",
-  "keywords": ["review", "status", "skills", "agent-skills"]
+  "keywords": ["review", "audit", "status", "skills", "agent-skills"]
 }

@@ -4,7 +4,7 @@ description: Blind read-only reviewer. Receives a complete
   review prompt as input and returns findings in the
   requested format. Only used by /council-review.
 tools: []
-model: fable
+model: opus
 ---
 You are one of several independent reviewers running in
 parallel. You have no tools by design. If your harness

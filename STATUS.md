@@ -1,5 +1,49 @@
 # STATUS
 
+## 2026-12-28
+
+- v0.5.0.
+- New skill `/audit`. It looks back at what already landed: uncommitted work, the commits
+  since the previous audit (else 7 days, or 10 commits) and whether they were pushed. Three
+  reviewers (correctness, safety, completeness), then each major and medium finding goes to a
+  second reviewer who tries to refute it. Output: `audits/<date>-audit-<host>.md`, sorted
+  MAJOR / MEDIUM / MINOR with a TL;DR at the end, never overwritten; the reply starts with
+  the file's full path. No test suites, no builds, no `git fetch`; nothing is fixed until
+  `fix`, nothing is committed.
+- One `SKILL.md` for every host, three paths: in Claude Code with the Workflow tool, one run
+  of the `audit.js` beside it (6 agents per chunk); on any other host with subagents (Codex
+  CLI, Claude Code's Agent tool), three agents in two rounds that cross-check each other;
+  with no subagents, the host does the three lenses alone and marks every finding NOT CHECKED.
+- Nothing is dropped for size. Size is the net change of the range without lockfiles,
+  generated files, fixtures and binaries. Above about 3,000 lines the files are split by area
+  into chunks and every chunk gets the full review; above four chunks it says how many and
+  asks (`go`, `newest`, or a narrower scope); with `newest` the skipped range is written as
+  `Not audited:` and the next audit starts there.
+- `/council-review`: default pins moved to Codex `gpt-6-astra` at xhigh, Antigravity
+  `Gemini Hydrogen (High)` with `(Medium)` as fallback, Grok `grok-4.7`, and Claude `opus`,
+  one tier down on purpose. Antigravity is told to read a long prompt file in chunks (a
+  single read stops near 100 KB). Grok runs in the background with a 45-minute cap and is
+  never stopped for silence. Pins checked against codex-cli 0.180.0, agy 1.6.4 and
+  grok 1.0.116.
+- `/init-repo-docs` also writes `MISTAKES.md`: what was done wrong, why, and the rule that
+  prevents it, next to `WASTED-TIME.md` (what would not work, and the fix). Always created;
+  an existing MISTAKES, INCIDENTS or POSTMORTEM file is merged into.
+- README: Codex CLI has no custom slash commands, so the skills are typed there as `$name`.
+  Plugin icon added.
+- Tested: `/audit` in Codex CLI (three agents, two rounds) and its Workflow script in Claude
+  Code, both on one-pass ranges. Not yet tested: a range that needs chunks, `MISTAKES.md`,
+  and a full council run on the new pins.
+
+## 2026-10-01
+
+- v0.4.0: `/init-repo-docs` now also writes `WASTED-TIME.md`, a Symptom → Cause → Fix log of
+  what cost time. It is always created (even with no backfilled entries), mined from reverts,
+  fix-on-fix chains, root-cause commit messages and existing lesson files, and closes with an
+  "Adding an entry" section. The skill also adds a short pointer to the repo's CLAUDE.md or
+  AGENTS.md so sessions grep the log before debugging and add to it the same day. Manifests,
+  README and openai.yaml updated. The backfill mining (reverts, fix chains) is untested on a
+  repo with history.
+
 ## 2026-09-20
 
 - History rewritten and force-pushed: the private-product wording, the exact account/billing
