@@ -2,6 +2,14 @@
 
 ## 2026-12-28
 
+- v0.5.2: `/init-repo-docs` after a run over 112 repos. Every new entry is checked against
+  its evidence before it is written (in that run a second pass corrected about three entries
+  in ten). The pointer section goes into both instruction files when a repo has two, and an
+  existing section is extended, not doubled. A STATUS and TODO pair kept in another folder is
+  merged into, not duplicated at the root. Existing lines are never ticked or reworded. A
+  rule the evidence does not state is labelled as proposed. In a public repo nothing from a
+  private source goes into the files. `DECISIONS.md` and `WASTED-TIME.md` of this repo are
+  now tracked. First GitHub release.
 - v0.5.1: fixes from reviewing the four skills with `/council-review` itself, then from two
   real `/audit` runs (one pass, and two chunks) on a private repo.
   - `install.sh` never deletes a skill: it replaces only its own links and reports anything

@@ -32,6 +32,13 @@ available; the main session adjudicates and writes):
   (with file:line).
 - gh: open PRs/issues and non-default branches → TODO candidates
   (skip, and say so, when `gh` is missing or the remote is not GitHub).
+  `gh` is the only network use of this skill: PRs, issues, releases
+  and the repo's visibility. No fetch, no pull.
+- History is mined from the checked-out branch as it is. If it is
+  behind its upstream, say so in the summary.
+- A secret met while mining (a key, a token, a password) is named by
+  kind and place. Its value is never copied into a file, a command
+  or the summary.
 - Records the repo already keeps under other names: CHANGELOG*,
   HISTORY*, RELEASES*, release notes (`gh release list`), ROADMAP*,
   BACKLOG*, a worklog or progress file. Read them all; Step 3 says
@@ -63,7 +70,8 @@ file, plan doc, or wiki line); never invent history or rationale.
   each one. Always create it, even with zero backfilled entries: it
   is where lessons land from now on. An entry needs a symptom and a
   fix traceable to evidence; if the cause is not recoverable, write
-  "(cause not recorded)" — never infer one. A lesson file that
+  "(cause not recorded)" — never infer one. A candidate with no
+  symptom or no fix in the evidence is not written. A lesson file that
   already lives deeper in the tree gets a link, not a copy. The file
   holds failures and their fixes only: conventions belong in
   CLAUDE.md, progress in STATUS.md, open work in TODO.md.
@@ -77,6 +85,9 @@ file, plan doc, or wiki line); never invent history or rationale.
   event may earn an entry in each. An entry needs what happened
   and a rule, both traceable to evidence; if the reason is not
   recoverable, write "(reason not recorded)" — never infer one.
+  A rule the evidence does not state is yours: label it
+  "**Rule (proposed):**". No consequence in the evidence, no entry:
+  a draft, a near-miss or a judgment call is not a mistake.
   Describe the action, not the person.
 - DECISIONS.md: ONLY if the mining surfaces real architectural
   choices with a recoverable "why" (from plan docs, wiki, commit
@@ -84,8 +95,21 @@ file, plan doc, or wiki line); never invent history or rationale.
   recoverable, write "(rationale not recorded)" — never fabricate.
   Fewer than ~3 solid entries → skip the file entirely.
 
+Check before writing. Open the evidence of every new entry once
+more (the commit, the file and line, the plan) and compare the date,
+the sha and what the entry says happened. Correct what differs; drop
+what the evidence does not carry, and count both for the summary. On
+a host with subagents, give this check to an agent that did not
+write the entries.
+
+In a public repo (the user says so, or `gh repo view --json
+visibility`): nothing from an ignored file, a private wiki or any
+other source a public reader cannot open goes into these files.
+
 WASTED-TIME.md layout — write it in this shape, including the
-closing "Adding an entry" section, which is what keeps it growing:
+closing "Adding an entry" section, which is what keeps it growing.
+Where a layout says CLAUDE.md, write the name of the repo's own
+instructions file; in a repo that has none, leave those words out:
 
     # WASTED-TIME.md — what did not work, and what fixed it
 
@@ -147,7 +171,9 @@ MISTAKES.md layout — same idea, newest first:
       `[backfilled <sha or file>, yyyy-mm-dd]`.
 
 Step 3 — Write. If any of the files already exist, merge into them
-(preserve existing entries, keep date ordering) — never clobber.
+(preserve existing entries, keep date ordering) — never clobber. An
+existing line is never reworded, ticked or removed: one that looks
+stale or already done goes into the summary instead.
 
 A repo that already keeps one of these records under another name
 keeps it. Never start a second file for the same job, and an
@@ -171,6 +197,11 @@ not rewritten into the layouts above:
   releases, migrations, infrastructure, fixes worth remembering.
   TODO.md opens with one line pointing at the roadmap and holds
   only open work the roadmap does not list.
+- The same record kept in another folder (a `planning-docs/` or
+  `docs/` STATUS.md and TODO.md) is the record when the README or
+  the instructions file names it as the tracker: merge into it and
+  start no second pair at the root. Named nowhere: do not write
+  that record, and ask in the summary which one sessions update.
 - Not clear whether an existing file plays one of these roles:
   do not write that record at all, and put the question in the
   summary.
@@ -181,9 +212,12 @@ target that names a period ("last 6 months") limits what Step 1
 mines, not which files are written.
 
 Then, so lessons get read and added along the way rather than once:
-if the repo has a CLAUDE.md or AGENTS.md, add this section once
-(skip if an equivalent pointer is already there; never create the
-instructions file just for this). Write the names of the files
+if the repo has a CLAUDE.md or AGENTS.md (in any letter case), add
+this section to each of them that exists, since an agent reads only
+one of the two; once, when one is a link to the other. Never create
+an instructions file just for this. A section on the same subject
+that is already there is extended with the sentences it lacks, not
+doubled; an equivalent pointer is left as it is. Write the names of the files
 actually used: where the lessons live in LESSONS.md, the section
 says LESSONS.md, not WASTED-TIME.md. Leave out the sentences about
 a file that does not exist after this run.
@@ -196,8 +230,11 @@ a file that does not exist after this run.
     of MISTAKES.md. When something done wrong has a consequence, add
     a What happened → Why → Rule entry there the same day.
 
-Then report a compact summary: entry counts per file, which existing
-files were merged into and which were only read, whether the
-pointer was added, the top open TODOs, and anything ambiguous that
-needs my judgment (e.g. "branch X looks abandoned — TODO or drop?").
-Stop there; do not commit.
+Then report a compact summary: entry counts per file, how many
+entries the check corrected or dropped, which existing files were
+merged into and which were only read, where the pointer was added,
+the top open TODOs, and anything ambiguous that needs my judgment
+(e.g. "branch X looks abandoned — TODO or drop?"). In a public repo,
+add that the new files are untracked and that committing them,
+MISTAKES.md above all, is the owner's decision; a repo served as a
+website would publish them. Stop there; do not commit.
