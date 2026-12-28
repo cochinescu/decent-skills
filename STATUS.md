@@ -2,6 +2,26 @@
 
 ## 2026-12-28
 
+- v0.5.1: fixes from reviewing the four skills with `/council-review` itself, then from two
+  real `/audit` runs (one pass, and two chunks) on a private repo.
+  - `install.sh` never deletes a skill: it replaces only its own links and reports anything
+    else of the same name as skipped.
+  - `/audit` takes its tip commit once at the start and records that one. A run with no scope
+    is the checkpoint run; a run narrowed to a path, a number, a period or a range is an extra
+    look and does not move the checkpoint. What a checkpoint run did not read (the older part
+    skipped on `newest`, a reviewer that did not finish, files a reviewer left unread) is
+    listed under `## Not audited` and audited first next time. Chunks are built from every
+    path any commit touched, not only the net diff. Staged and unstaged work are two diffs.
+    The safety and completeness reviewers read single commits. Reviewers answer "not read"
+    and "could not judge" separately. A secret is named, never quoted. The skill's own
+    reports are not part of the scope.
+  - `/council-review`: one definition of who reviews, including the Claude fallback; a clean
+    result needs both core reviewers; time limits written per host; the Claude CLI call uses
+    `--tools "" --strict-mcp-config --disable-slash-commands`; what Grok and Antigravity read
+    is checked after the run.
+  - `/init-repo-docs` merges into an existing worklog, backlog, lessons or mistakes file,
+    and reads a changelog or roadmap without writing into it.
+  - Every skill resolves its arguments on a host that does not fill in `$ARGUMENTS`.
 - v0.5.0.
 - New skill `/audit`. It looks back at what already landed: uncommitted work, the commits
   since the previous audit (else 7 days, or 10 commits) and whether they were pushed. Three

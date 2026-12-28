@@ -1,6 +1,6 @@
 {
   "name": "decent-skills",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "User-invoked agent skills: multi-model review, verified status briefings, an audit of the latest changes, and STATUS/TODO/WASTED-TIME/MISTAKES/DECISIONS backfill.",
   "author": {
     "name": "Sebastian Cochinescu",

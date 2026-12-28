@@ -27,14 +27,21 @@ for dest in "${dests[@]}"; do
   # Legacy cleanup: the review skill was renamed to council-review in 0.2.0.
   # Only remove a link this installer created, never an unrelated skill.
   legacy="$dest/review"
-  if [[ -L "$legacy" && "$(readlink "$legacy")" == "$root/skills/"* ]]; then
+  if [[ -L "$legacy" && "$(readlink "$legacy")" == "$root/skills/review" ]]; then
     rm -f "$legacy"
   fi
   for name in "${skills[@]}"; do
     src="$root/skills/$name"
     target="$dest/$name"
-    if [[ -L "$target" || -e "$target" ]]; then
-      rm -rf "$target"
+    # Replace only a link this installer made earlier. A folder, a file or a
+    # link to somewhere else is someone's own skill: leave it and say so.
+    if [[ -L "$target" && "$(readlink "$target")" == "$src" ]]; then
+      ln -sfn "$src" "$target"
+      echo "linked $target -> $src"
+      continue
+    elif [[ -L "$target" || -e "$target" ]]; then
+      echo "skipped $target (already exists, left untouched; move it away to install $name)"
+      continue
     fi
     if ln -s "$src" "$target" 2>/dev/null; then
       echo "linked $target -> $src"

@@ -6,12 +6,15 @@ disable-model-invocation: true
 
 User-invoked. Run only when the user asked for this skill.
 Target: $ARGUMENTS (optional scope hint, e.g. "last 6 months" or
-"only STATUS"; empty = full backfill of this repo)
+"only STATUS"; empty = full backfill of this repo). On a host that
+does not fill in that line, the target is whatever the user wrote
+next to the skill name.
 
 Run from the repo root. Goal: bootstrap STATUS.md, TODO.md,
 WASTED-TIME.md, MISTAKES.md, and optionally DECISIONS.md for a repo
 that predates that convention. Read-only toward everything except
-those five files and the short pointer in Step 3; never commit.
+those five files (or the existing file that already plays one of
+their roles, Step 3) and the short pointer in Step 3; never commit.
 
 Step 1 — Mine sources (delegate bulk reading if a cheaper worker is
 available; the main session adjudicates and writes):
@@ -27,7 +30,12 @@ available; the main session adjudicates and writes):
   READ-ONLY — never edit wiki content from here.
 - In-code markers: TODO/FIXME/HACK comments → TODO candidates
   (with file:line).
-- gh: open PRs/issues and non-default branches → TODO candidates.
+- gh: open PRs/issues and non-default branches → TODO candidates
+  (skip, and say so, when `gh` is missing or the remote is not GitHub).
+- Records the repo already keeps under other names: CHANGELOG*,
+  HISTORY*, RELEASES*, release notes (`gh release list`), ROADMAP*,
+  BACKLOG*, a worklog or progress file. Read them all; Step 3 says
+  which of them are written to.
 - Time sinks → WASTED-TIME candidates: reverts; fix-on-fix chains
   (several fixes to the same file or feature within a day or two);
   commit messages that name a root cause ("turned out", "actually",
@@ -139,16 +147,46 @@ MISTAKES.md layout — same idea, newest first:
       `[backfilled <sha or file>, yyyy-mm-dd]`.
 
 Step 3 — Write. If any of the files already exist, merge into them
-(preserve existing entries, keep date ordering) — never clobber. An
-existing root-level lessons file under another name (TIME-WASTED.md,
-LESSONS.md) is the WASTED-TIME file: merge into it, do not start a
-second one. Likewise an existing root-level MISTAKES*, INCIDENTS* or
-POSTMORTEM* file is the MISTAKES file.
+(preserve existing entries, keep date ordering) — never clobber.
+
+A repo that already keeps one of these records under another name
+keeps it. Never start a second file for the same job, and an
+adopted file keeps its own layout: it only gains entries, it is
+not rewritten into the layouts above:
+- Lessons: an existing root-level TIME-WASTED.md or LESSONS.md is
+  the WASTED-TIME file. Merge into it.
+- Mistakes: an existing root-level MISTAKES*, INCIDENTS* or
+  POSTMORTEM* file is the MISTAKES file. Merge into it.
+- Status: an existing root-level hand-written log of the work
+  (PROGRESS.md, WORKLOG.md, DEVLOG.md, JOURNAL.md) is the STATUS
+  file. Merge into it.
+- Open work: an existing root-level checklist of what is left
+  (BACKLOG.md, TASKS.md, NEXT.md) is the TODO file. Merge into it.
+- A changelog is NOT the status file, and a roadmap is NOT the
+  todo file. CHANGELOG*, HISTORY* and RELEASES* list releases for
+  users, in their own format, and are often generated; ROADMAP*
+  states direction. Never write into them and never copy their
+  entries. STATUS.md then opens with one line pointing at the
+  changelog and holds only what it does not: work between
+  releases, migrations, infrastructure, fixes worth remembering.
+  TODO.md opens with one line pointing at the roadmap and holds
+  only open work the roadmap does not list.
+- Not clear whether an existing file plays one of these roles:
+  do not write that record at all, and put the question in the
+  summary.
+
+A target that names files ("only STATUS") limits the run to them:
+"always create" does not apply to a file the target left out. A
+target that names a period ("last 6 months") limits what Step 1
+mines, not which files are written.
 
 Then, so lessons get read and added along the way rather than once:
 if the repo has a CLAUDE.md or AGENTS.md, add this section once
 (skip if an equivalent pointer is already there; never create the
-instructions file just for this):
+instructions file just for this). Write the names of the files
+actually used: where the lessons live in LESSONS.md, the section
+says LESSONS.md, not WASTED-TIME.md. Leave out the sentences about
+a file that does not exist after this run.
 
     ## Wasted time and mistakes
     Before debugging anything that should work, grep WASTED-TIME.md
@@ -158,7 +196,8 @@ instructions file just for this):
     of MISTAKES.md. When something done wrong has a consequence, add
     a What happened → Why → Rule entry there the same day.
 
-Then report a compact summary: entry counts per file, whether the
+Then report a compact summary: entry counts per file, which existing
+files were merged into and which were only read, whether the
 pointer was added, the top open TODOs, and anything ambiguous that
 needs my judgment (e.g. "branch X looks abandoned — TODO or drop?").
 Stop there; do not commit.

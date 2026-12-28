@@ -11,7 +11,8 @@ Scope hint: $ARGUMENTS
 
 Give me an orientation briefing. Read-only: never edit, commit, deploy, or start
 long jobs. If Scope hint is empty, cover the current session and the current repo.
-If it names a repo, area, or task, narrow to that.
+If it names a repo, area, or task, narrow to that. (On a host that does not fill in the
+"Scope hint" line, the hint is whatever I wrote next to the skill name.)
 
 ## Rule that overrides everything else here
 
@@ -35,12 +36,14 @@ as verified, which is the failure mode this command exists to prevent.
   only described in conversation.
 - Check anything cheap that would change my next decision: does the build/test state
   still hold, is a published artifact current, does the thing I think is deployed
-  match what is live.
+  match what is live. Read what is already there (the last CI run, an existing log, a
+  version endpoint); do not start a build or a test suite for this.
 
 ## Step 2: Read the tracking files, then distrust them
 
 Read `STATUS.md` and `TODO.md` (and `DECISIONS.md` if present) for intent and
-history. For a planning, strategy, or "what should we do" scope, also read any
+history. A repo that keeps these under other names (a worklog or progress file, a
+backlog, a changelog or roadmap they point at) is read through those. For a planning, strategy, or "what should we do" scope, also read any
 project wiki or history page the repo points at (README, CLAUDE.md, or a local
 wiki path). Skip if none exists. Do not propose building something that already
 exists.
