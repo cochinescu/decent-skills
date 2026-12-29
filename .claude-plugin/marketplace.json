@@ -5,14 +5,14 @@
     "url": "https://github.com/cochinescu"
   },
   "metadata": {
-    "description": "User-invoked agent skills: council-review, wawa, audit, and init-repo-docs."
+    "description": "User-invoked agent skills: council-review, wawa, audit, init-repo-docs, and finish."
   },
   "plugins": [
     {
       "name": "decent-skills",
       "source": "./",
-      "description": "User-invoked agent skills: multi-model review, verified status briefings, an audit of the latest changes, and STATUS/TODO/WASTED-TIME/MISTAKES/DECISIONS backfill.",
-      "version": "0.5.2"
+      "description": "User-invoked agent skills: multi-model review, verified status briefings, an audit of the latest changes, STATUS/TODO/WASTED-TIME/MISTAKES/DECISIONS backfill, and a finish step that commits, merges and pushes, then asks before deploying.",
+      "version": "0.6.0"
     }
   ]
 }

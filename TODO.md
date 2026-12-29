@@ -11,6 +11,9 @@
 - [ ] `/init-repo-docs` on a repo that has a changelog or a roadmap
 - [ ] `/init-repo-docs` once with the 0.5.2 rules (pointer in both instruction files, a tracker in
   another folder, the check before writing)
+- [ ] `/finish` at the end of a real working session (the three runs so far were headless, with
+  the task given as the hint), and once each on: a merge conflict, a repo where a push to the
+  default branch deploys, a repo that takes only pull requests
 - [ ] Listings: `heilcheng/awesome-agent-skills` accepts a repo from 20 stars
 - [ ] Re-check the Grok tool names in `/council-review`'s deny list against the current CLI
 - [ ] Later: `spec`, `push`, academic pipeline

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Finish"
+  short_description: "Docs, commit, merge to main, push, ask to deploy"
+  default_prompt: "If you're done: update the docs, commit, merge to main and push, then ask me about deploying."

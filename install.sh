@@ -3,7 +3,7 @@ set -euo pipefail
 
 root="$(cd "$(dirname "$0")" && pwd)"
 dests=("$HOME/.claude/skills" "$HOME/.agents/skills")
-skills=(council-review wawa init-repo-docs audit)
+skills=(council-review wawa init-repo-docs audit finish)
 
 # The blind reviewer /council-review dispatches for "with claude".
 # Never clobber an unrelated agent of the same name: this is someone's

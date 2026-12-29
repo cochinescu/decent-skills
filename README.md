@@ -20,7 +20,9 @@ Agent skills I built for my own use, and decided to open source. Enjoy. Public, 
 
 [**`/audit`**](./skills/audit/SKILL.md) looks back at what already landed: uncommitted work, the commits since the last audit, and whether they were pushed. Three reviewers read the changes for correctness, safety and completeness, and each major and medium finding is then handed to a second reviewer who tries to refute it against the code. You get one file in `audits/`, sorted MAJOR, MEDIUM, MINOR, with a fix for each and a TL;DR at the end. A range too large for one pass is split by area and covered in full; above four chunks it tells you the size and asks first. Whatever a run did not read (the older part you chose to skip, a reviewer that did not finish) is listed in the file under "Not audited" and is the first thing the next audit covers; an audit narrowed to a path or a range is an extra look and does not count as coverage of the rest. It runs no test suites and no builds, and fixes nothing until you say `fix`.
 
-None of the four start on their own. You type them: `/wawa` in Claude Code, `$wawa` in Codex CLI, which has no custom slash commands.
+[**`/finish`**](./skills/finish/SKILL.md) closes a piece of work. It first checks that the work is really done: what you asked for is on disk, the quick checks pass, nothing is still running. Then it updates the docs the change made wrong, commits only what belongs to the work, merges into the default branch and pushes. It never deploys. It finds out how the repo goes live and asks, naming the commit, the target and the command; when a push to main deploys by itself, it asks before the push. A merge conflict, a failing hook or a rejected push stops it with a report, and it never forces anything.
+
+None of the five start on their own. You type them: `/wawa` in Claude Code, `$wawa` in Codex CLI, which has no custom slash commands.
 
 ## Install
 
@@ -66,7 +68,7 @@ Pins checked against `codex-cli 0.180.0`, `agy 1.6.4` and `grok 1.0.116`; the ho
 
 **With none of the three installed**, `/council-review` would have nothing to dispatch to, so it falls back to the Claude blind reviewer and says so in the report. That run can end in findings or in `REVIEW INCOMPLETE`, never in `REVIEW CLEAN`: a clean result needs both Codex and Antigravity. It is a real review, but a weaker one: Claude is the least independent seat, because it is usually also the host that built the packet. Install at least Codex and Antigravity for the review this skill is actually for.
 
-`/wawa`, `/audit` and `/init-repo-docs` have no prerequisites beyond the host. `/audit` uses the host's own subagents (in Claude Code one Workflow run of the `audit.js` beside the skill, when that tool is there), so nothing goes to another vendor.
+`/wawa`, `/audit`, `/init-repo-docs` and `/finish` have no prerequisites beyond the host. `/audit` uses the host's own subagents (in Claude Code one Workflow run of the `audit.js` beside the skill, when that tool is there), so nothing goes to another vendor.
 
 ## What this sends, and what it cannot see
 

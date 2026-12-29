@@ -1,5 +1,23 @@
 # STATUS
 
+## 2026-12-30
+
+- v0.6.0: new skill `/finish`. When the work is done it updates the docs the change made
+  wrong, commits only what belongs to the work, merges into the default branch and pushes,
+  then asks before deploying. It checks first that the work is done (what was asked for is
+  on disk, the quick checks pass, nothing is still running); "Not done" stops it with
+  nothing committed. It fetches before the merge, stops on a conflict, a failing hook or a
+  rejected push, never forces, keeps the work branch, and asks before the push when a push
+  to the default branch deploys by itself. One `SKILL.md` for both hosts: `/finish` in
+  Claude Code, `$finish` in Codex CLI.
+- Checked with three real runs in throwaway repos (a local bare remote, a `deploy.sh` that
+  leaves a marker when run): Claude Code 2.1.358 headless twice, codex-cli 0.180.0 once.
+  Each run put code and docs in one commit, left an unrelated untracked file out, merged,
+  pushed, ended on the deploy question and did not run the deploy script. The first Claude
+  run merged before fetching, so the step now states the order; in the second run the
+  remote default branch was one commit ahead, and it fetched, fast-forwarded, merged and
+  ran the test again.
+
 ## 2026-12-28
 
 - v0.5.2: `/init-repo-docs` after a run over 112 repos. Every new entry is checked against
