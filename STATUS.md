@@ -17,6 +17,9 @@
   run merged before fetching, so the step now states the order; in the second run the
   remote default branch was one commit ahead, and it fetched, fast-forwarded, merged and
   ran the test again.
+- First run in a real session, on this repo, in Claude Code: it was already on the default
+  branch, so there was nothing to merge; it committed, pushed and asked before the release.
+  GitHub release `v0.6.0`.
 
 ## 2026-12-28
 
